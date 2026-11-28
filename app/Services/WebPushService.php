@@ -177,7 +177,6 @@ class WebPushService
     public function notifyPatientAnnouncement(PatientAnnouncement $announcement): array
     {
         $subscriptions = PushSubscriptionModel::whereNull('user_id')
-            ->whereNull('public_appointment_request_id')
             ->where('cabinet_id', $announcement->cabinet_id)
             ->latest()
             ->get()

@@ -8,7 +8,7 @@
     <section class="grid gap-3 sm:grid-cols-3">
         <div class="rounded-xl border border-slate-200 bg-white p-4 sm:col-span-2">
             <h3 class="font-bold text-slate-900">Nouvelle annonce</h3>
-            <p class="mt-1 text-sm text-slate-500">Le message sera envoyé aux patients ayant activé les notifications générales de l’application de ce cabinet.</p>
+            <p class="mt-1 text-sm text-slate-500">Le message sera envoyé aux appareils patients déjà abonnés aux notifications de ce cabinet, y compris ceux inscrits depuis le suivi d’un rendez-vous.</p>
         </div>
         <div class="rounded-xl bg-primary p-4 text-white">
             <p class="text-xs font-semibold uppercase text-white/75">Appareils abonnés</p>

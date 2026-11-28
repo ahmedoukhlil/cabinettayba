@@ -77,7 +77,6 @@ class PatientAnnouncementManager extends Component
 
         return view('livewire.patient-announcement-manager', [
             'subscriberCount' => PushSubscription::whereNull('user_id')
-                ->whereNull('public_appointment_request_id')
                 ->where('cabinet_id', $cabinetId)
                 ->distinct()
                 ->count('endpoint_hash'),

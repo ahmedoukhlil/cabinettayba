@@ -144,12 +144,17 @@ class UiContractTest extends TestCase
         $dashboard = file_get_contents(resource_path('views/livewire/accueil-patient.blade.php'));
         $publicLayout = file_get_contents(resource_path('views/layouts/public.blade.php'));
         $pwaScript = file_get_contents(public_path('js/pwa.js'));
+        $pushService = file_get_contents(app_path('Services/WebPushService.php'));
 
         $this->assertStringContainsString('wire:click="openPatientAnnouncements"', $dashboard);
         $this->assertStringContainsString('<livewire:patient-announcement-manager', $dashboard);
         $this->assertStringContainsString("'announcementUrl'", $publicLayout);
         $this->assertStringContainsString('patient-announcement-modal', $pwaScript);
         $this->assertStringContainsString('cabinet-announcement:dismissed:', $pwaScript);
+        $announcementMethod = substr($pushService, strpos($pushService, 'public function notifyPatientAnnouncement'));
+        $announcementMethod = substr($announcementMethod, 0, strpos($announcementMethod, 'private function patientSubscriptions'));
+        $this->assertStringContainsString("whereNull('user_id')", $announcementMethod);
+        $this->assertStringNotContainsString("whereNull('public_appointment_request_id')", $announcementMethod);
     }
 
     public function test_web_push_batch_size_uses_the_supported_version_11_option(): void
