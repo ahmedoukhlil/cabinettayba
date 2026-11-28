@@ -135,7 +135,7 @@ class UiContractTest extends TestCase
         $this->assertStringContainsString("request('POST', subscriptionPayload(existing))", $pwaScript);
         $this->assertStringContainsString('subscriptionUsesCurrentKey', $pwaScript);
         $this->assertStringContainsString('replacesEndpoint', $pwaScript);
-        $this->assertStringContainsString('cabinet-pwa-v16', $serviceWorker);
+        $this->assertStringContainsString('cabinet-pwa-v17', $serviceWorker);
         $this->assertStringContainsString("payload.icon || '/branding/logo.svg'", $serviceWorker);
     }
 
@@ -153,6 +153,8 @@ class UiContractTest extends TestCase
         $this->assertStringContainsString('cabinet-announcement:dismissed:', $pwaScript);
         $this->assertStringContainsString('announcement.imageUrl', $pwaScript);
         $this->assertStringContainsString('supportedVideoUrl(announcement.videoUrl)', $pwaScript);
+        $this->assertStringContainsString('supportedVideoEmbedUrl(announcement.videoEmbedUrl)', $pwaScript);
+        $this->assertStringContainsString('www.youtube-nocookie.com', $pwaScript);
         $announcementMethod = substr($pushService, strpos($pushService, 'public function notifyPatientAnnouncement'));
         $announcementMethod = substr($announcementMethod, 0, strpos($announcementMethod, 'private function patientSubscriptions'));
         $this->assertStringContainsString("whereNull('user_id')", $announcementMethod);

@@ -68,6 +68,18 @@
                                 <img src="{{ $announcement->image_url }}" alt="" class="mt-3 max-h-44 rounded-lg border border-slate-200 object-cover">
                             @endif
                             @if($announcement->video_url)
+                                @if($announcement->video_embed_url)
+                                    <div class="mt-3 aspect-video w-full max-w-xl overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+                                        <iframe
+                                            src="{{ $announcement->video_embed_url }}"
+                                            title="Aperçu vidéo — {{ $announcement->title }}"
+                                            class="h-full w-full border-0"
+                                            loading="lazy"
+                                            referrerpolicy="strict-origin-when-cross-origin"
+                                            allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen"
+                                            allowfullscreen></iframe>
+                                    </div>
+                                @endif
                                 <a href="{{ $announcement->video_url }}" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg border border-primary px-3 py-2 text-sm font-bold text-primary">
                                     <i class="fas fa-play" aria-hidden="true"></i> Voir la vidéo
                                 </a>

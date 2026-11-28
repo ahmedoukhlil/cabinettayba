@@ -19,6 +19,17 @@
       return false;
     }
   };
+  const supportedVideoEmbedUrl = value => {
+    try {
+      const url = new URL(value);
+      const host = url.hostname.toLowerCase();
+      return (host === 'www.youtube-nocookie.com' && url.pathname.startsWith('/embed/'))
+        || (host === 'www.facebook.com' && url.pathname === '/plugins/video.php')
+        || (host === 'www.tiktok.com' && url.pathname.startsWith('/player/v1/'));
+    } catch (_) {
+      return false;
+    }
+  };
 
   const installButtons = [...document.querySelectorAll('[data-pwa-install]')];
   const notificationButtons = [...document.querySelectorAll('[data-pwa-notifications]')];
@@ -210,6 +221,17 @@
       media.appendChild(image);
     }
     if (announcement.videoUrl && supportedVideoUrl(announcement.videoUrl)) {
+      if (announcement.videoEmbedUrl && supportedVideoEmbedUrl(announcement.videoEmbedUrl)) {
+        const videoFrame = document.createElement('iframe');
+        videoFrame.src = announcement.videoEmbedUrl;
+        videoFrame.title = announcement.title;
+        videoFrame.loading = 'lazy';
+        videoFrame.referrerPolicy = 'strict-origin-when-cross-origin';
+        videoFrame.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen';
+        videoFrame.setAttribute('allowfullscreen', '');
+        videoFrame.style.cssText = 'display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:.8rem;background:#0f172a';
+        media.appendChild(videoFrame);
+      }
       const videoLink = document.createElement('a');
       videoLink.href = announcement.videoUrl;
       videoLink.target = '_blank';
