@@ -10,6 +10,10 @@
   const subscriptionSyncStorageKey = subscriptionStorageKey ? `${subscriptionStorageKey}:synced-at` : null;
   const SUBSCRIPTION_SYNC_INTERVAL = 6 * 60 * 60 * 1000;
   const announcementDismissKey = id => `cabinet-announcement:dismissed:${id}`;
+  const clearAppBadge = () => {
+    if (typeof navigator.clearAppBadge !== 'function') return;
+    Promise.resolve(navigator.clearAppBadge()).catch(() => {});
+  };
   const supportedVideoUrl = value => {
     try {
       const host = new URL(value).hostname.toLowerCase();
@@ -170,9 +174,13 @@
   const showAnnouncement = announcement => {
     if (!announcement?.id || !announcement.title || !announcement.body) return;
     if (localStorage.getItem(announcementDismissKey(announcement.id)) === '1') {
+      clearAppBadge();
       clearAnnouncementQuery();
       return;
     }
+
+    // Dès que le contenu est présenté, il n’est plus considéré comme non vu.
+    clearAppBadge();
 
     document.getElementById('patient-announcement-modal')?.remove();
 
@@ -286,6 +294,7 @@
         cache: 'no-store'
       });
       if (response.status === 204) {
+        clearAppBadge();
         clearAnnouncementQuery();
         return;
       }

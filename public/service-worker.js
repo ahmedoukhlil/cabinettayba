@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cabinet-pwa-v17';
+const CACHE_NAME = 'cabinet-pwa-v18';
 const STATIC_ASSETS = [
   '/offline.html',
   '/branding/logo.svg',
@@ -64,8 +64,8 @@ self.addEventListener('push', event => {
       data: { url: payload.url || '/' },
       vibrate: [150, 80, 150]
     }),
-    typeof self.registration.setAppBadge === 'function' && payload.badgeCount
-      ? self.registration.setAppBadge(payload.badgeCount)
+    typeof self.navigator.setAppBadge === 'function' && payload.badgeCount
+      ? self.navigator.setAppBadge(payload.badgeCount)
       : Promise.resolve()
   ]));
 });
@@ -73,7 +73,7 @@ self.addEventListener('push', event => {
 self.addEventListener('notificationclick', event => {
   event.notification.close();
   const target = new URL(event.notification.data?.url || '/', self.location.origin).href;
-  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async clients => {
+  const openTarget = self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async clients => {
     const exactClient = clients.find(client => client.url === target);
     if (exactClient) return exactClient.focus();
 
@@ -84,5 +84,9 @@ self.addEventListener('notificationclick', event => {
     }
 
     return self.clients.openWindow(target);
-  }));
+  });
+  const clearBadge = typeof self.navigator.clearAppBadge === 'function'
+    ? self.navigator.clearAppBadge()
+    : Promise.resolve();
+  event.waitUntil(Promise.all([openTarget, clearBadge]));
 });

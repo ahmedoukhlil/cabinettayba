@@ -192,6 +192,7 @@ class WebPushService
             ], false),
             'tag' => 'patient-announcement-' . $announcement->getKey(),
             'dir' => 'auto',
+            'badgeCount' => 1,
         ]);
     }
 

@@ -135,8 +135,10 @@ class UiContractTest extends TestCase
         $this->assertStringContainsString("request('POST', subscriptionPayload(existing))", $pwaScript);
         $this->assertStringContainsString('subscriptionUsesCurrentKey', $pwaScript);
         $this->assertStringContainsString('replacesEndpoint', $pwaScript);
-        $this->assertStringContainsString('cabinet-pwa-v17', $serviceWorker);
+        $this->assertStringContainsString('cabinet-pwa-v18', $serviceWorker);
         $this->assertStringContainsString("payload.icon || '/branding/logo.svg'", $serviceWorker);
+        $this->assertStringContainsString('self.navigator.setAppBadge(payload.badgeCount)', $serviceWorker);
+        $this->assertStringContainsString('self.navigator.clearAppBadge()', $serviceWorker);
     }
 
     public function test_patient_announcements_are_tenant_scoped_and_open_in_the_public_pwa(): void
@@ -155,6 +157,7 @@ class UiContractTest extends TestCase
         $this->assertStringContainsString('supportedVideoUrl(announcement.videoUrl)', $pwaScript);
         $this->assertStringContainsString('supportedVideoEmbedUrl(announcement.videoEmbedUrl)', $pwaScript);
         $this->assertStringContainsString('www.youtube-nocookie.com', $pwaScript);
+        $this->assertStringContainsString('navigator.clearAppBadge()', $pwaScript);
         $announcementMethod = substr($pushService, strpos($pushService, 'public function notifyPatientAnnouncement'));
         $announcementMethod = substr($announcementMethod, 0, strpos($announcementMethod, 'private function patientSubscriptions'));
         $this->assertStringContainsString("whereNull('user_id')", $announcementMethod);
