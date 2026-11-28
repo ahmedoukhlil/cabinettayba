@@ -13,6 +13,10 @@ class TenantSchemaProvisioner
     private const REQUIRED_TABLES = [
         'public_appointment_requests',
         'push_subscriptions',
+        'odontogram_findings',
+        'medical_documents',
+        'treatment_plans',
+        'treatment_plan_items',
     ];
 
     public function __construct(private TenantManager $tenants)

@@ -17,6 +17,7 @@ use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\BrandingController;
 use App\Http\Controllers\CentralAuthController;
 use App\Http\Controllers\CentralTenantController;
+use App\Http\Controllers\MedicalDocumentController;
 use App\Tenancy\TenantResolver;
 use Illuminate\Http\Request;
 
@@ -160,6 +161,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/patients', function () {
             return view('patients.index');
         })->name('patients.index');
+        Route::get('/dossier-medical/documents/{medicalDocument}', [MedicalDocumentController::class, 'show'])
+            ->name('medical-documents.show');
     });
 
     // Routes pour la création de patients (Secrétaire et Propriétaire)

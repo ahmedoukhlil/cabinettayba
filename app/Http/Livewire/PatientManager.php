@@ -46,6 +46,8 @@ class PatientManager extends Component
     public $showPaymentHistoryModal = false;
     public $selectedPatientId;
     public $paymentHistory = [];
+    public $showMedicalRecordModal = false;
+    public $medicalRecordPatientId;
 
     public function rules()
     {
@@ -335,6 +337,19 @@ class PatientManager extends Component
             ->orderBy('dateoper', 'desc')
             ->get();
         $this->showPaymentHistoryModal = true;
+    }
+
+    public function openMedicalRecord($patientId)
+    {
+        abort_unless($this->patientQuery()->whereKey($patientId)->exists(), 404);
+        $this->medicalRecordPatientId = (int) $patientId;
+        $this->showMedicalRecordModal = true;
+    }
+
+    public function closeMedicalRecord()
+    {
+        $this->showMedicalRecordModal = false;
+        $this->medicalRecordPatientId = null;
     }
 
     private function patientQuery()

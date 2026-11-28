@@ -88,7 +88,10 @@
                             <p class="mt-2 text-gray-700">{{ $mobileHasInsurance ? $mobileInsurerName : 'Non assuré' }}</p>
                         </div>
                     </div>
-                    <div class="mt-3 grid grid-cols-3 gap-2 border-t border-gray-100 pt-3">
+                    <div class="mt-3 grid grid-cols-4 gap-2 border-t border-gray-100 pt-3">
+                        <button type="button" wire:click="openMedicalRecord({{ $patient->ID }})" class="btn-secondary min-h-12 justify-center px-2" aria-label="Dossier médical de {{ $mobileDisplayName }}">
+                            <i class="fas fa-notes-medical" aria-hidden="true"></i><span class="sr-only">Dossier médical</span>
+                        </button>
                         <button type="button" wire:click="showPaymentHistory({{ $patient->ID }})" class="btn-secondary min-h-12 justify-center px-2" aria-label="Paiements de {{ $mobileDisplayName }}">
                             <i class="fas fa-money-bill-wave" aria-hidden="true"></i><span class="sr-only">Paiements</span>
                         </button>
@@ -162,6 +165,9 @@
                             </td>
                             <td class="px-3 py-2 w-1/12 text-center">
                                 <div class="flex items-center justify-center space-x-3">
+                                    <button type="button" wire:click="openMedicalRecord({{ $patient->ID }})" class="rounded-md p-2 text-primary hover:bg-primary-light hover:text-primary-dark focus:outline-none focus:ring-2 focus:ring-primary" title="Dossier médical" aria-label="Ouvrir le dossier médical de {{ $displayName }}">
+                                        <i class="fas fa-notes-medical"></i>
+                                    </button>
                                     <button type="button" wire:click="showPaymentHistory({{ $patient->ID }})" class="rounded-md p-2 text-primary hover:bg-primary-light hover:text-primary-dark focus:outline-none focus:ring-2 focus:ring-primary" title="Historique des paiements" aria-label="Afficher l'historique des paiements de {{ $displayName }}">
                                         <i class="fas fa-money-bill-wave"></i>
                                     </button>
@@ -366,6 +372,14 @@
                             @endif
                         </div>
                     </div>
+        </x-modal>
+    @endif
+
+    @if($showMedicalRecordModal && $medicalRecordPatientId)
+        <x-modal id="medical-record" title="Dossier médical" subtitle="Odontogramme, plan de traitement et documents" icon="fa-notes-medical" close="closeMedicalRecord" level="nested" max-width="max-w-7xl" body-class="modal-body !p-0" class="medical-record-modal">
+            <div class="h-[calc(100dvh-8rem)] min-h-[34rem] sm:h-[82dvh]">
+                <livewire:medical-record :patient-id="$medicalRecordPatientId" wire:key="medical-record-{{ $medicalRecordPatientId }}" />
+            </div>
         </x-modal>
     @endif
 </div>

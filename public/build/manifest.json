@@ -1,6 +1,6 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-CYe3JwO_.css",
+    "file": "assets/app-bqBqBbuU.css",
     "name": "app",
     "names": [
       "app.css"
@@ -9,9 +9,24 @@
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-BB-Qt_rC.js",
+    "file": "assets/app-C6RCbS8u.js",
     "name": "app",
     "src": "resources/js/app.js",
-    "isEntry": true
+    "isEntry": true,
+    "dynamicImports": [
+      "resources/js/odontogram.jsx"
+    ]
+  },
+  "resources/js/odontogram.jsx": {
+    "file": "assets/odontogram-B0-jAeB2.js",
+    "name": "odontogram",
+    "src": "resources/js/odontogram.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ],
+    "css": [
+      "assets/odontogram-nN4ZCCzK.css"
+    ]
   }
 }

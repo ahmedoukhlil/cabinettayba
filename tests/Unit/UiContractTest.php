@@ -147,6 +147,20 @@ class UiContractTest extends TestCase
         $this->assertStringNotContainsString("            ], 5);", $service);
     }
 
+    public function test_medical_record_is_mobile_first_and_mounts_the_odontogram(): void
+    {
+        $patientManager = file_get_contents(resource_path('views/livewire/patient-manager.blade.php'));
+        $medicalRecord = file_get_contents(resource_path('views/livewire/medical-record.blade.php'));
+        $styles = file_get_contents(resource_path('css/app.css'));
+        $javascript = file_get_contents(resource_path('js/odontogram.jsx'));
+
+        $this->assertStringContainsString('medical-record-modal', $patientManager);
+        $this->assertStringContainsString('data-odontogram', $medicalRecord);
+        $this->assertStringContainsString('capture="environment"', $medicalRecord);
+        $this->assertStringContainsString('height: 100dvh', $styles);
+        $this->assertStringContainsString('react-odontogram', $javascript);
+    }
+
     private function livewireViewContents(): string
     {
         $directory = dirname(__DIR__, 2) . '/resources/views/livewire';
