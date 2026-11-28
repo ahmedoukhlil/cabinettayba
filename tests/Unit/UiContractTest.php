@@ -164,6 +164,8 @@ class UiContractTest extends TestCase
         $this->assertStringContainsString('Antécédents et précautions', $medicalRecord);
         $this->assertStringContainsString('height: 100dvh', $styles);
         $this->assertStringContainsString('react-odontogram', $javascript);
+        $this->assertStringContainsString('layout="circle"', $javascript);
+        $this->assertStringContainsString('medical-tooth-number', $javascript);
     }
 
     private function livewireViewContents(): string

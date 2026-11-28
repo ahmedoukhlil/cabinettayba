@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Odontogram } from 'react-odontogram';
 import 'react-odontogram/style.css';
@@ -42,7 +42,9 @@ const conditionGroups = findings => {
 
 function MedicalOdontogram({ element }) {
     const componentId = element.dataset.componentId;
-    const [view, setView] = useState('upper');
+    const chartRef = useRef(null);
+    const [view, setView] = useState('full');
+    const [toothLabels, setToothLabels] = useState([]);
     const [findings, setFindings] = useState(() => {
         try { return JSON.parse(element.dataset.findings || '[]'); } catch (_) { return []; }
     });
@@ -73,23 +75,76 @@ function MedicalOdontogram({ element }) {
 
     const conditions = useMemo(() => conditionGroups(findings), [findings]);
 
+    const positionToothLabels = useCallback(() => {
+        const chart = chartRef.current;
+        if (!chart) return;
+
+        const chartRect = chart.getBoundingClientRect();
+        const labels = [...chart.querySelectorAll('svg g[role="option"]')].map(tooth => {
+            const match = tooth.getAttribute('class')?.match(/teeth-([1-4][1-8])/);
+            if (!match) return null;
+
+            const number = match[1];
+            const rect = tooth.getBoundingClientRect();
+            const isUpper = number.startsWith('1') || number.startsWith('2');
+
+            return {
+                number,
+                left: rect.left - chartRect.left + (rect.width / 2),
+                top: isUpper
+                    ? rect.bottom - chartRect.top + 2
+                    : rect.top - chartRect.top - 20,
+            };
+        }).filter(Boolean);
+
+        setToothLabels(labels);
+    }, []);
+
+    useEffect(() => {
+        const frame = window.requestAnimationFrame(positionToothLabels);
+        const observer = typeof ResizeObserver !== 'undefined'
+            ? new ResizeObserver(positionToothLabels)
+            : null;
+        if (chartRef.current) observer?.observe(chartRef.current);
+        window.addEventListener('resize', positionToothLabels);
+
+        return () => {
+            window.cancelAnimationFrame(frame);
+            observer?.disconnect();
+            window.removeEventListener('resize', positionToothLabels);
+        };
+    }, [view, presetVersion, findings, positionToothLabels]);
+
     return (
-        <Odontogram
-            key={presetVersion}
-            layout="square"
-            showHalf={view}
-            defaultSelected={preset}
-            notation="FDI"
-            showTooltip={false}
-            teethConditions={conditions}
-            colors={{ darkBlue: '#1e3a8a', baseBlue: '#64748b', lightBlue: '#bfdbfe' }}
-            onChange={selected => window.dispatchEvent(new CustomEvent('odontogram-selection-change', {
-                detail: {
-                    componentId,
-                    teeth: selected.map(tooth => tooth.notations.fdi),
-                },
-            }))}
-        />
+        <div ref={chartRef} className="medical-odontogram-arc">
+            <Odontogram
+                key={presetVersion}
+                layout="circle"
+                showHalf={view}
+                defaultSelected={preset}
+                notation="FDI"
+                showTooltip={false}
+                teethConditions={conditions}
+                colors={{ darkBlue: '#1e3a8a', baseBlue: '#64748b', lightBlue: '#bfdbfe' }}
+                onChange={selected => window.dispatchEvent(new CustomEvent('odontogram-selection-change', {
+                    detail: {
+                        componentId,
+                        teeth: selected.map(tooth => tooth.notations.fdi),
+                    },
+                }))}
+            />
+            <div className="medical-tooth-labels" aria-hidden="true">
+                {toothLabels.map(label => (
+                    <span
+                        key={label.number}
+                        className="medical-tooth-number"
+                        style={{ left: label.left, top: label.top }}
+                    >
+                        {label.number}
+                    </span>
+                ))}
+            </div>
+        </div>
     );
 }
 

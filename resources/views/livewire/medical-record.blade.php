@@ -125,7 +125,7 @@
                 @endif
             </form>
         @elseif($activeTab === 'odontogram')
-            <div class="space-y-3 p-3 sm:p-5" x-data="{ arch: 'upper' }">
+            <div class="space-y-3 p-3 sm:p-5" x-data="{ arch: 'full' }">
                 <div class="grid grid-cols-3 rounded-xl bg-slate-200 p-1">
                     @foreach(['upper' => 'Supérieure', 'lower' => 'Inférieure', 'full' => 'Complète'] as $arch => $label)
                         <button type="button" class="min-h-11 rounded-lg text-sm font-bold" :class="arch === '{{ $arch }}' ? 'bg-white text-primary shadow-sm' : 'text-slate-600'"
