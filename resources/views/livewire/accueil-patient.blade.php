@@ -7,6 +7,12 @@
             ? $patientFirstName
             : trim($patientFirstName . ' ' . $patientLastName);
         $patientId = $patientData['ID'] ?? null;
+        $patientAction = [
+            'consultation' => ['title' => 'Consultation', 'icon' => 'fa-stethoscope'],
+            'reglement' => ['title' => 'Facture / Devis', 'icon' => 'fa-file-invoice-dollar'],
+            'rendezvous' => ['title' => 'Rendez-vous', 'icon' => 'fa-calendar-check'],
+            'medical' => ['title' => 'Dossier médical', 'icon' => 'fa-notes-medical'],
+        ][$action] ?? null;
     @endphp
 
     <section class="mb-4 flex items-center justify-between gap-4 rounded-xl bg-primary p-4 text-white shadow-lg md:mb-6 md:p-6">
@@ -86,6 +92,9 @@
             <button wire:click="setAction('rendezvous')" class="patient-nav-button nav-button min-w-[9rem] rounded-xl border-2 px-4 py-2.5 text-sm font-semibold">
                 <i class="fas fa-calendar-check" aria-hidden="true"></i> Rendez-vous
             </button>
+            <button wire:click="setAction('medical')" class="patient-nav-button nav-button min-w-[9rem] rounded-xl border-2 px-4 py-2.5 text-sm font-semibold">
+                <i class="fas fa-notes-medical" aria-hidden="true"></i> Dossier médical
+            </button>
         </section>
     @endif
 
@@ -111,21 +120,27 @@
         </section>
     @endif
 
-    @if($action && $selectedPatient)
+    @if($patientAction && $selectedPatient)
         <x-modal
             id="patient-action"
-            :title="$action === 'consultation' ? 'Consultation' : ($action === 'reglement' ? 'Facture / Devis' : 'Rendez-vous')"
+            :title="$patientAction['title']"
             :subtitle="$patientName"
-            :icon="$action === 'consultation' ? 'fa-stethoscope' : ($action === 'reglement' ? 'fa-file-invoice-dollar' : 'fa-calendar-check')"
+            :icon="$patientAction['icon']"
             close="clearAction"
-            max-width="max-w-5xl"
+            :max-width="$action === 'medical' ? 'max-w-7xl' : 'max-w-5xl'"
+            :body-class="$action === 'medical' ? 'modal-body !p-0' : 'modal-body'"
+            class="{{ $action === 'medical' ? 'medical-record-modal' : '' }}"
         >
             @if($action === 'consultation')
                 <livewire:consultation-form :patient="$selectedPatient" wire:key="consultation-modal-{{ $patientId }}" />
             @elseif($action === 'reglement')
                 <livewire:reglement-facture :selectedPatient="$selectedPatient" wire:key="reglement-modal-{{ $patientId }}" />
-            @else
+            @elseif($action === 'rendezvous')
                 <livewire:create-rendez-vous :patient="$selectedPatient" wire:key="rdv-modal-{{ $patientId }}" />
+            @else
+                <div class="h-[calc(100dvh-8rem)] min-h-[34rem] sm:h-[82dvh]">
+                    <livewire:medical-record :patient-id="$patientId" wire:key="medical-record-dashboard-{{ $patientId }}" />
+                </div>
             @endif
         </x-modal>
     @endif

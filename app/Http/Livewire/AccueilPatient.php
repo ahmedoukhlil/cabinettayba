@@ -159,7 +159,9 @@ class AccueilPatient extends Component
 
     public function setAction($action)
     {
-        if (!$this->selectedPatient && in_array($action, ['consultation', 'reglement', 'rendezvous'])) {
+        $allowedActions = ['consultation', 'reglement', 'rendezvous', 'medical'];
+
+        if (!in_array($action, $allowedActions, true) || !$this->selectedPatient) {
             return;
         }
         $this->action = $action;

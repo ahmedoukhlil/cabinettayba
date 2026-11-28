@@ -149,11 +149,14 @@ class UiContractTest extends TestCase
 
     public function test_medical_record_is_mobile_first_and_mounts_the_odontogram(): void
     {
+        $dashboard = file_get_contents(resource_path('views/livewire/accueil-patient.blade.php'));
         $patientManager = file_get_contents(resource_path('views/livewire/patient-manager.blade.php'));
         $medicalRecord = file_get_contents(resource_path('views/livewire/medical-record.blade.php'));
         $styles = file_get_contents(resource_path('css/app.css'));
         $javascript = file_get_contents(resource_path('js/odontogram.jsx'));
 
+        $this->assertStringContainsString("setAction('medical')", $dashboard);
+        $this->assertStringContainsString('medical-record-dashboard-', $dashboard);
         $this->assertStringContainsString('medical-record-modal', $patientManager);
         $this->assertStringContainsString('data-odontogram', $medicalRecord);
         $this->assertStringContainsString('capture="environment"', $medicalRecord);
