@@ -139,6 +139,14 @@ class UiContractTest extends TestCase
         $this->assertStringContainsString("payload.icon || '/branding/logo.svg'", $serviceWorker);
     }
 
+    public function test_web_push_batch_size_uses_the_supported_version_11_option(): void
+    {
+        $service = file_get_contents(app_path('Services/WebPushService.php'));
+
+        $this->assertStringContainsString("'batchSize' => 5", $service);
+        $this->assertStringNotContainsString("            ], 5);", $service);
+    }
+
     private function livewireViewContents(): string
     {
         $directory = dirname(__DIR__, 2) . '/resources/views/livewire';

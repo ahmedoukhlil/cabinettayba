@@ -218,7 +218,8 @@ class WebPushService
             ], [
                 'TTL' => config('webpush.ttl', 86400),
                 'urgency' => 'high',
-            ], 5);
+                'batchSize' => 5,
+            ]);
 
             foreach ($subscriptions as $storedSubscription) {
                 $subscriptionPayload = $payload;
