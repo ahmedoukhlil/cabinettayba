@@ -80,20 +80,33 @@ function MedicalOdontogram({ element }) {
         if (!chart) return;
 
         const chartRect = chart.getBoundingClientRect();
+        const svgRect = chart.querySelector('svg')?.getBoundingClientRect();
+        if (!svgRect) return;
+        const archCenter = {
+            x: svgRect.left + (svgRect.width / 2),
+            y: svgRect.top + (svgRect.height / 2),
+        };
         const labels = [...chart.querySelectorAll('svg g[role="option"]')].map(tooth => {
             const match = tooth.getAttribute('class')?.match(/teeth-([1-4][1-8])/);
             if (!match) return null;
 
             const number = match[1];
             const rect = tooth.getBoundingClientRect();
-            const isUpper = number.startsWith('1') || number.startsWith('2');
+            const toothCenter = {
+                x: rect.left + (rect.width / 2),
+                y: rect.top + (rect.height / 2),
+            };
+            const vector = {
+                x: toothCenter.x - archCenter.x,
+                y: toothCenter.y - archCenter.y,
+            };
+            const length = Math.hypot(vector.x, vector.y) || 1;
+            const distance = (Math.max(rect.width, rect.height) / 2) + 12;
 
             return {
                 number,
-                left: rect.left - chartRect.left + (rect.width / 2),
-                top: isUpper
-                    ? rect.bottom - chartRect.top + 2
-                    : rect.top - chartRect.top - 20,
+                left: toothCenter.x - chartRect.left + ((vector.x / length) * distance),
+                top: toothCenter.y - chartRect.top + ((vector.y / length) * distance),
             };
         }).filter(Boolean);
 

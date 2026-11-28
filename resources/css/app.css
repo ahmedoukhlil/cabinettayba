@@ -353,9 +353,9 @@ input:focus-visible + .medical-answer { outline: 3px solid rgba(var(--color-prim
 .medical-sheet { width: 100%; max-height: 88%; overflow-y: auto; border-radius: 1.25rem 1.25rem 0 0; background: #fff; padding: 1rem; padding-bottom: max(1rem, env(safe-area-inset-bottom)); box-shadow: 0 -20px 50px rgba(15,23,42,.22); }
 .medical-record [data-odontogram] .Odontogram { max-height: 19rem; }
 .medical-record [data-odontogram] svg { min-height: 15rem; }
-.medical-odontogram-arc { position: relative; width: 100%; }
+.medical-odontogram-arc { position: relative; width: 100%; padding: 1.5rem; }
 .medical-tooth-labels { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-.medical-tooth-number { position: absolute; display: inline-flex; min-width: 1.45rem; height: 1.25rem; transform: translateX(-50%); align-items: center; justify-content: center; border: 1px solid #cbd5e1; border-radius: 999px; background: rgba(255,255,255,.95); color: #1e3a8a; font-size: .65rem; font-weight: 800; line-height: 1; box-shadow: 0 1px 3px rgba(15,23,42,.12); }
+.medical-tooth-number { position: absolute; display: inline-flex; min-width: 1.2rem; height: 1.1rem; transform: translate(-50%, -50%); align-items: center; justify-content: center; border: 1px solid #cbd5e1; border-radius: 999px; background: rgba(255,255,255,.97); color: #1e3a8a; font-size: .6rem; font-weight: 800; line-height: 1; box-shadow: 0 1px 2px rgba(15,23,42,.1); }
 @media (min-width: 640px) {
     .medical-record-modal .modal-box { height: auto; max-height: calc(100dvh - 2rem); border-radius: var(--radius-card); }
     .medical-tabs button { flex-direction: row; gap: .5rem; font-size: .85rem; }
