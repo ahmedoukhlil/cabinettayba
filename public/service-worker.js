@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cabinet-pwa-v15';
+const CACHE_NAME = 'cabinet-pwa-v16';
 const STATIC_ASSETS = [
   '/offline.html',
   '/branding/logo.svg',
@@ -58,6 +58,7 @@ self.addEventListener('push', event => {
       body: payload.body || 'Vous avez une nouvelle notification.',
       icon: payload.icon || '/branding/logo.svg',
       badge: payload.badge || payload.icon || '/branding/logo.svg',
+      image: payload.image || undefined,
       tag: payload.tag || 'cabinet-notification',
       dir: payload.dir || 'auto',
       data: { url: payload.url || '/' },

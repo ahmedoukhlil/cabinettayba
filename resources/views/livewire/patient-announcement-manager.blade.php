@@ -25,6 +25,25 @@
         <textarea wire:model="body" maxlength="1500" rows="5" class="form-textarea mt-1" placeholder="Rédigez le contenu qui apparaîtra dans la notification et dans la modale."></textarea>
         @error('body')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
 
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            <div>
+                <label class="block text-sm font-bold text-slate-800">Image facultative</label>
+                <label class="mt-1 flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm font-semibold text-primary hover:bg-blue-50">
+                    <i class="fas fa-image" aria-hidden="true"></i>
+                    <span>{{ $image ? $image->getClientOriginalName() : 'Choisir une image' }}</span>
+                    <input type="file" wire:model="image" accept="image/jpeg,image/png,image/webp" class="sr-only">
+                </label>
+                <p class="mt-1 text-xs text-slate-500">JPG, PNG ou WebP — 4 Mo maximum.</p>
+                @error('image')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-slate-800">Lien vidéo facultatif</label>
+                <input type="url" wire:model="videoUrl" maxlength="2048" class="form-input mt-1 min-h-14" placeholder="https://youtube.com/…">
+                <p class="mt-1 text-xs text-slate-500">YouTube, Facebook ou TikTok.</p>
+                @error('videoUrl')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+            </div>
+        </div>
+
         <label class="mt-4 block text-sm font-bold text-slate-800">Visible jusqu’au</label>
         <input type="datetime-local" wire:model="expiresAt" class="form-input mt-1">
         @error('expiresAt')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
@@ -45,6 +64,14 @@
                         <div class="min-w-0">
                             <h4 class="font-bold text-slate-900">{{ $announcement->title }}</h4>
                             <p class="mt-1 whitespace-pre-line text-sm text-slate-600">{{ $announcement->body }}</p>
+                            @if($announcement->image_url)
+                                <img src="{{ $announcement->image_url }}" alt="" class="mt-3 max-h-44 rounded-lg border border-slate-200 object-cover">
+                            @endif
+                            @if($announcement->video_url)
+                                <a href="{{ $announcement->video_url }}" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg border border-primary px-3 py-2 text-sm font-bold text-primary">
+                                    <i class="fas fa-play" aria-hidden="true"></i> Voir la vidéo
+                                </a>
+                            @endif
                         </div>
                         <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-bold {{ $active ? 'bg-green-50 text-green-700' : 'bg-slate-100 text-slate-600' }}">
                             {{ $active ? 'Active' : 'Terminée' }}

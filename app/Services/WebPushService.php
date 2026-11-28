@@ -186,6 +186,7 @@ class WebPushService
         return $this->send($subscriptions, [
             'title' => $announcement->title,
             'body' => $announcement->body,
+            'image' => $announcement->image_url,
             'url' => route('public.appointment.create', [
                 'announcement' => $announcement->token,
             ], false),

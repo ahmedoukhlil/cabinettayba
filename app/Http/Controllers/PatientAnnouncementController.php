@@ -31,6 +31,8 @@ class PatientAnnouncementController extends Controller
             'id' => $announcement->token,
             'title' => $announcement->title,
             'body' => $announcement->body,
+            'imageUrl' => $announcement->image_url,
+            'videoUrl' => $announcement->video_url,
             'publishedAt' => $announcement->published_at?->toIso8601String(),
         ], 200, ['Cache-Control' => 'no-store']);
     }

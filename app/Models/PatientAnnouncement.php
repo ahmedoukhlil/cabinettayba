@@ -3,11 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class PatientAnnouncement extends Model
 {
     protected $fillable = [
-        'cabinet_id', 'token', 'title', 'body', 'created_by', 'published_at',
+        'cabinet_id', 'token', 'title', 'body', 'image_path', 'video_url', 'created_by', 'published_at',
         'expires_at', 'queued_count', 'success_count', 'failed_count', 'expired_count',
     ];
 
@@ -21,4 +22,9 @@ class PatientAnnouncement extends Model
         'failed_count' => 'integer',
         'expired_count' => 'integer',
     ];
+
+    public function getImageUrlAttribute(): ?string
+    {
+        return $this->image_path ? Storage::disk('public')->url($this->image_path) : null;
+    }
 }

@@ -1,8 +1,8 @@
 (() => {
   const config = window.PWA_CONFIG || {};
   const labels = config.locale === 'ar'
-    ? { install: 'تثبيت التطبيق', enable: 'تفعيل الإشعارات', disable: 'إيقاف الإشعارات', enabled: 'تم تفعيل الإشعارات', denied: 'يجب السماح بالإشعارات من إعدادات المتصفح.', error: 'تعذر تفعيل الإشعارات.', promptTitle: 'فعّل إشعارات العيادة', promptBody: 'اسمح بالإشعارات لتلقي تحديثات المواعيد وإعلانات العيادة.', later: 'لاحقاً', close: 'إغلاق' }
-    : { install: 'Installer l’application', enable: 'Activer les notifications', disable: 'Désactiver les notifications', enabled: 'Notifications activées', denied: 'Autorisez les notifications dans les réglages du navigateur.', error: 'Impossible d’activer les notifications.', promptTitle: 'Autoriser les notifications', promptBody: 'Recevez les mises à jour de rendez-vous et les annonces du cabinet.', later: 'Plus tard', close: 'Fermer' };
+    ? { install: 'تثبيت التطبيق', enable: 'تفعيل الإشعارات', disable: 'إيقاف الإشعارات', enabled: 'تم تفعيل الإشعارات', denied: 'يجب السماح بالإشعارات من إعدادات المتصفح.', error: 'تعذر تفعيل الإشعارات.', promptTitle: 'فعّل إشعارات العيادة', promptBody: 'اسمح بالإشعارات لتلقي تحديثات المواعيد وإعلانات العيادة.', later: 'لاحقاً', close: 'إغلاق', video: 'مشاهدة الفيديو' }
+    : { install: 'Installer l’application', enable: 'Activer les notifications', disable: 'Désactiver les notifications', enabled: 'Notifications activées', denied: 'Autorisez les notifications dans les réglages du navigateur.', error: 'Impossible d’activer les notifications.', promptTitle: 'Autoriser les notifications', promptBody: 'Recevez les mises à jour de rendez-vous et les annonces du cabinet.', later: 'Plus tard', close: 'Fermer', video: 'Voir la vidéo' };
   let installPrompt = null;
   let registration = null;
   let reloadingForServiceWorkerUpdate = false;
@@ -10,6 +10,15 @@
   const subscriptionSyncStorageKey = subscriptionStorageKey ? `${subscriptionStorageKey}:synced-at` : null;
   const SUBSCRIPTION_SYNC_INTERVAL = 6 * 60 * 60 * 1000;
   const announcementDismissKey = id => `cabinet-announcement:dismissed:${id}`;
+  const supportedVideoUrl = value => {
+    try {
+      const host = new URL(value).hostname.toLowerCase();
+      return ['youtube.com', 'youtu.be', 'facebook.com', 'fb.watch', 'tiktok.com']
+        .some(allowed => host === allowed || host.endsWith(`.${allowed}`));
+    } catch (_) {
+      return false;
+    }
+  };
 
   const installButtons = [...document.querySelectorAll('[data-pwa-install]')];
   const notificationButtons = [...document.querySelectorAll('[data-pwa-notifications]')];
@@ -189,6 +198,27 @@
     content.textContent = announcement.body;
     content.style.cssText = 'margin:0;padding:1.25rem;color:#334155;font-size:1rem;line-height:1.75;white-space:pre-wrap';
 
+    const media = document.createElement('div');
+    media.style.cssText = 'display:grid;gap:.8rem;padding:0 1.25rem 1.25rem';
+    if (announcement.imageUrl) {
+      const image = document.createElement('img');
+      image.src = announcement.imageUrl;
+      image.alt = '';
+      image.loading = 'eager';
+      image.style.cssText = 'display:block;width:100%;max-height:22rem;object-fit:contain;border-radius:.8rem;background:#f8fafc';
+      image.addEventListener('error', () => image.remove());
+      media.appendChild(image);
+    }
+    if (announcement.videoUrl && supportedVideoUrl(announcement.videoUrl)) {
+      const videoLink = document.createElement('a');
+      videoLink.href = announcement.videoUrl;
+      videoLink.target = '_blank';
+      videoLink.rel = 'noopener noreferrer';
+      videoLink.textContent = labels.video;
+      videoLink.style.cssText = 'display:flex;min-height:3rem;align-items:center;justify-content:center;border:1px solid #1e3a8a;border-radius:.75rem;color:#1e3a8a;font-weight:700;text-decoration:none';
+      media.appendChild(videoLink);
+    }
+
     const footer = document.createElement('footer');
     footer.style.cssText = 'padding:0 1.25rem 1.25rem';
     const closeButton = document.createElement('button');
@@ -196,7 +226,9 @@
     closeButton.textContent = labels.close;
     closeButton.style.cssText = 'width:100%;min-height:3rem;border:0;border-radius:.75rem;background:#1e3a8a;color:#fff;font-size:1rem;font-weight:700;cursor:pointer';
     footer.appendChild(closeButton);
-    panel.append(header, content, footer);
+    panel.append(header, content);
+    if (media.childElementCount) panel.appendChild(media);
+    panel.appendChild(footer);
     overlay.appendChild(panel);
 
     const dismiss = () => {
