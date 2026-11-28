@@ -2,6 +2,12 @@
     $componentId = $this->getId();
     $patientName = trim(($patient->Prenom ?? '').' '.($patient->Nom ?? '')) ?: 'Patient';
     $activeFindings = $findings->where('status', 'active');
+    $medicalAlerts = collect($medicalQuestions)->filter(
+        fn ($label, $code) => ($healthAnswers[$code] ?? 'unknown') === 'yes'
+    );
+    $medicalQuestionnaireCompleted = collect($healthAnswers)->contains(
+        fn ($answer) => $answer !== 'unknown'
+    );
     $severityLabels = ['mild' => 'Légère', 'moderate' => 'Modérée', 'severe' => 'Sévère'];
     $targetLabels = [
         'upper' => 'Arcade supérieure', 'lower' => 'Arcade inférieure', 'all' => 'Toute la bouche',
@@ -36,7 +42,7 @@
     @endif
 
     <nav class="medical-tabs shrink-0 border-b border-slate-200 bg-white" aria-label="Dossier médical">
-        @foreach(['summary' => ['fa-chart-pie', 'Résumé'], 'odontogram' => ['fa-tooth', 'Dents'], 'plan' => ['fa-list-check', 'Plan'], 'documents' => ['fa-camera', 'Documents']] as $tab => [$icon, $label])
+        @foreach(['summary' => ['fa-chart-pie', 'Résumé'], 'health' => ['fa-notes-medical', 'Santé'], 'odontogram' => ['fa-tooth', 'Dents'], 'plan' => ['fa-list-check', 'Plan'], 'documents' => ['fa-camera', 'Documents']] as $tab => [$icon, $label])
             <button type="button" wire:click="setTab('{{ $tab }}')" class="{{ $activeTab === $tab ? 'is-active' : '' }}">
                 <i class="fas {{ $icon }}" aria-hidden="true"></i><span>{{ $label }}</span>
             </button>
@@ -51,6 +57,23 @@
                     <div class="medical-stat"><strong>{{ $plan?->items?->count() ?? 0 }}</strong><span>Soins planifiés</span></div>
                     <div class="medical-stat"><strong>{{ $documents->count() }}</strong><span>Documents</span></div>
                 </div>
+                <section class="rounded-xl border {{ $medicalAlerts->isNotEmpty() ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-white' }} p-4">
+                    <div class="flex items-center justify-between gap-3">
+                        <h3 class="font-bold text-slate-900">Antécédents et précautions</h3>
+                        <button type="button" wire:click="setTab('health')" class="min-h-11 rounded-lg px-3 text-sm font-bold text-primary">Voir</button>
+                    </div>
+                    @if($medicalAlerts->isNotEmpty())
+                        <div class="mt-2 flex flex-wrap gap-2">
+                            @foreach($medicalAlerts as $label)
+                                <span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">{{ $label }}</span>
+                            @endforeach
+                        </div>
+                    @elseif($medicalQuestionnaireCompleted)
+                        <p class="mt-1 text-sm text-slate-500">Aucune réponse positive enregistrée.</p>
+                    @else
+                        <p class="mt-1 text-sm font-medium text-amber-800">Questionnaire médical non renseigné.</p>
+                    @endif
+                </section>
                 <section class="rounded-xl border border-slate-200 bg-white p-4">
                     <h3 class="font-bold text-slate-900">Derniers constats</h3>
                     <div class="mt-3 space-y-3">
@@ -70,6 +93,37 @@
                     </div>
                 </section>
             </div>
+        @elseif($activeTab === 'health')
+            <form wire:submit="saveMedicalQuestionnaire" class="space-y-3 p-3 sm:p-5">
+                <section class="rounded-xl border border-blue-100 bg-blue-50 p-4">
+                    <h3 class="font-bold text-blue-950">Questionnaire médical</h3>
+                    <p class="mt-1 text-sm text-blue-900">Renseignez les informations déclarées par le patient. Ajoutez une précision lorsque la réponse nécessite une vigilance particulière.</p>
+                </section>
+
+                @foreach($medicalQuestions as $code => $label)
+                    <fieldset class="medical-question rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
+                        <legend class="px-1 text-sm font-bold text-slate-900">{{ $label }}</legend>
+                        <div class="mt-2 grid grid-cols-3 gap-2">
+                            @foreach(['yes' => 'Oui', 'no' => 'Non', 'unknown' => 'Inconnu'] as $value => $answerLabel)
+                                <label>
+                                    <input type="radio" wire:model="healthAnswers.{{ $code }}" value="{{ $value }}" class="peer sr-only" @disabled(!$canEdit)>
+                                    <span class="medical-answer medical-answer-{{ $value }}">{{ $answerLabel }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                        <textarea wire:model="healthDetails.{{ $code }}" rows="2" maxlength="1000" placeholder="Précisez la maladie, le traitement ou la réaction" class="medical-question-details form-textarea mt-2" @disabled(!$canEdit)></textarea>
+                        @error('healthDetails.'.$code)<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                    </fieldset>
+                @endforeach
+
+                @if($canEdit)
+                    <div class="sticky bottom-0 border-t border-slate-200 bg-slate-50 py-3 pb-[max(.75rem,env(safe-area-inset-bottom))]">
+                        <button type="submit" class="btn-primary min-h-12 w-full justify-center">
+                            <i class="fas fa-save" aria-hidden="true"></i> Enregistrer le questionnaire
+                        </button>
+                    </div>
+                @endif
+            </form>
         @elseif($activeTab === 'odontogram')
             <div class="space-y-3 p-3 sm:p-5" x-data="{ arch: 'upper' }">
                 <div class="grid grid-cols-3 rounded-xl bg-slate-200 p-1">

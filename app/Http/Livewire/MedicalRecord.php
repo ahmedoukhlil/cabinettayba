@@ -4,6 +4,7 @@ namespace App\Http\Livewire;
 
 use App\Models\Acte;
 use App\Models\MedicalDocument;
+use App\Models\MedicalHistoryAnswer;
 use App\Models\OdontogramFinding;
 use App\Models\Patient;
 use App\Models\TreatmentPlan;
@@ -34,6 +35,24 @@ class MedicalRecord extends Component
         'monitoring' => ['label' => 'Surveillance', 'color' => '#16a34a'],
     ];
 
+    private const MEDICAL_QUESTIONS = [
+        'allergies' => 'Allergies connues',
+        'current_medications' => 'Traitement médicamenteux en cours',
+        'diabetes' => 'Diabète',
+        'hypertension' => 'Hypertension artérielle',
+        'heart_disease' => 'Maladie cardiaque ou valve/prothèse cardiaque',
+        'anticoagulants' => 'Prise d’anticoagulants ou d’antiagrégants',
+        'bleeding_disorder' => 'Trouble de la coagulation ou saignement prolongé',
+        'asthma' => 'Asthme ou maladie respiratoire',
+        'epilepsy' => 'Épilepsie ou convulsions',
+        'kidney_disease' => 'Maladie rénale',
+        'liver_disease' => 'Maladie du foie',
+        'infectious_disease' => 'Maladie infectieuse transmissible',
+        'pregnancy' => 'Grossesse ou allaitement',
+        'anesthesia_reaction' => 'Réaction antérieure à une anesthésie',
+        'smoking' => 'Tabac ou autre consommation à signaler',
+    ];
+
     public $patientId;
     public $patient;
     public $activeTab = 'odontogram';
@@ -50,6 +69,8 @@ class MedicalRecord extends Component
     public $documentCaption = '';
     public $planActId = '';
     public $planNotes = '';
+    public $healthAnswers = [];
+    public $healthDetails = [];
 
     public function boot(): void
     {
@@ -62,13 +83,51 @@ class MedicalRecord extends Component
         $this->patient = $this->patientQuery()->findOrFail($this->patientId);
         $user = Auth::user();
         $this->canEdit = $user->isDocteurProprietaire() || $user->isDocteur();
+        $this->loadMedicalHistory();
     }
 
     public function setTab(string $tab): void
     {
-        if (in_array($tab, ['summary', 'odontogram', 'plan', 'documents'], true)) {
+        if (in_array($tab, ['summary', 'health', 'odontogram', 'plan', 'documents'], true)) {
             $this->activeTab = $tab;
         }
+    }
+
+    public function saveMedicalQuestionnaire(): void
+    {
+        $this->ensureCanEdit();
+        $this->validate([
+            'healthAnswers' => ['required', 'array'],
+            'healthAnswers.*' => ['required', 'in:yes,no,unknown'],
+            'healthDetails' => ['array'],
+            'healthDetails.*' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        DB::transaction(function (): void {
+            foreach (self::MEDICAL_QUESTIONS as $code => $label) {
+                $answer = $this->healthAnswers[$code] ?? 'unknown';
+                abort_unless(in_array($answer, ['yes', 'no', 'unknown'], true), 422);
+
+                MedicalHistoryAnswer::updateOrCreate(
+                    [
+                        'patient_id' => $this->patientId,
+                        'cabinet_id' => Auth::user()->fkidcabinet,
+                        'question_code' => $code,
+                    ],
+                    [
+                        'question_label' => $label,
+                        'answer' => $answer,
+                        'details' => $answer === 'yes'
+                            ? (trim((string) ($this->healthDetails[$code] ?? '')) ?: null)
+                            : null,
+                        'answered_by' => Auth::id(),
+                        'answered_at' => now(),
+                    ]
+                );
+            }
+        });
+
+        session()->flash('medical-message', 'Questionnaire médical enregistré.');
     }
 
     public function updateSelectedTeeth($teeth): void
@@ -281,6 +340,7 @@ class MedicalRecord extends Component
 
         return view('livewire.medical-record', [
             'conditions' => self::CONDITIONS,
+            'medicalQuestions' => self::MEDICAL_QUESTIONS,
             'findings' => $findings,
             'chartFindings' => $this->findingsForChart(),
             'documents' => $documents,
@@ -299,6 +359,20 @@ class MedicalRecord extends Component
                 'color' => self::CONDITIONS[$finding->condition_code]['color'] ?? '#64748b',
             ];
         })->values()->all();
+    }
+
+    private function loadMedicalHistory(): void
+    {
+        $saved = MedicalHistoryAnswer::where('patient_id', $this->patientId)
+            ->where('cabinet_id', Auth::user()->fkidcabinet)
+            ->get()
+            ->keyBy('question_code');
+
+        foreach (self::MEDICAL_QUESTIONS as $code => $label) {
+            $answer = $saved->get($code);
+            $this->healthAnswers[$code] = $answer?->answer ?? 'unknown';
+            $this->healthDetails[$code] = $answer?->details ?? '';
+        }
     }
 
     private function findingQuery()

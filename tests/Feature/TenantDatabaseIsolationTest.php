@@ -195,6 +195,7 @@ class TenantDatabaseIsolationTest extends TestCase
         $this->assertTrue(Schema::connection('tenant')->hasTable('medical_documents'));
         $this->assertTrue(Schema::connection('tenant')->hasTable('treatment_plans'));
         $this->assertTrue(Schema::connection('tenant')->hasTable('treatment_plan_items'));
+        $this->assertTrue(Schema::connection('tenant')->hasTable('medical_history_answers'));
         $this->assertNull(app(TenantManager::class)->current());
     }
 

@@ -327,7 +327,7 @@
 /* ── Dossier médical mobile ── */
 .medical-record-modal .modal-box { height: 100dvh; max-height: 100dvh; border-radius: 0; }
 .medical-record-modal .modal-header { padding-block: .75rem; }
-.medical-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.medical-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .medical-tabs button {
     min-height: 3.5rem; display: flex; flex-direction: column; align-items: center;
     justify-content: center; gap: .2rem; border-bottom: 3px solid transparent;
@@ -342,6 +342,13 @@
 .medical-scope:focus, .medical-scope:hover { border-color: var(--color-primary); color: var(--color-primary); background: var(--color-primary-light); }
 .medical-upload-button { min-height: 5.5rem; display: flex; cursor: pointer; flex-direction: column; align-items: center; justify-content: center; gap: .45rem; border: 1.5px dashed #94a3b8; border-radius: .75rem; color: #334155; font-size: .8rem; font-weight: 700; }
 .medical-upload-button i { color: var(--color-primary); font-size: 1.35rem; }
+.medical-answer { display: flex; min-height: 2.75rem; align-items: center; justify-content: center; border: 1px solid #cbd5e1; border-radius: .5rem; color: #475569; font-size: .875rem; font-weight: 700; }
+input:checked + .medical-answer-yes { border-color: #fca5a5; background: #fef2f2; color: #991b1b; }
+input:checked + .medical-answer-no { border-color: #86efac; background: #f0fdf4; color: #166534; }
+input:checked + .medical-answer-unknown { border-color: #cbd5e1; background: #f1f5f9; color: #334155; }
+input:focus-visible + .medical-answer { outline: 3px solid rgba(var(--color-primary-rgb), .25); outline-offset: 2px; }
+.medical-question-details { display: none; }
+.medical-question:has(input[value="yes"]:checked) .medical-question-details { display: block; }
 .medical-sheet-backdrop { position: absolute; inset: 0; z-index: 30; display: flex; align-items: flex-end; background: rgba(15,23,42,.55); }
 .medical-sheet { width: 100%; max-height: 88%; overflow-y: auto; border-radius: 1.25rem 1.25rem 0 0; background: #fff; padding: 1rem; padding-bottom: max(1rem, env(safe-area-inset-bottom)); box-shadow: 0 -20px 50px rgba(15,23,42,.22); }
 .medical-record [data-odontogram] .Odontogram { max-height: 19rem; }

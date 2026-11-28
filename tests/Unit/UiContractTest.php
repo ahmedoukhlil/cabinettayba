@@ -160,6 +160,8 @@ class UiContractTest extends TestCase
         $this->assertStringContainsString('medical-record-modal', $patientManager);
         $this->assertStringContainsString('data-odontogram', $medicalRecord);
         $this->assertStringContainsString('capture="environment"', $medicalRecord);
+        $this->assertStringContainsString('saveMedicalQuestionnaire', $medicalRecord);
+        $this->assertStringContainsString('Antécédents et précautions', $medicalRecord);
         $this->assertStringContainsString('height: 100dvh', $styles);
         $this->assertStringContainsString('react-odontogram', $javascript);
     }
