@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Tenant;
+use App\Services\TenantSchemaProvisioner;
 use App\Tenancy\TenantManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -32,7 +33,11 @@ class CentralTenantController extends Controller
         ]);
     }
 
-    public function store(Request $request, TenantManager $manager)
+    public function store(
+        Request $request,
+        TenantManager $manager,
+        TenantSchemaProvisioner $provisioner
+    )
     {
         $tenant = new Tenant();
         $data = $this->validatedData($request);
@@ -42,10 +47,14 @@ class CentralTenantController extends Controller
             return back()->withInput()->withErrors(['database' => $message]);
         }
 
+        if ($message = $this->provisioningError($tenant, $provisioner)) {
+            return back()->withInput()->withErrors(['database' => $message]);
+        }
+
         $tenant->save();
 
         return redirect()->route('central.dashboard')
-            ->with('success', "Le cabinet {$tenant->name} a été créé et sa base a été vérifiée.");
+            ->with('success', "Le cabinet {$tenant->name} a été créé et sa base a été préparée.");
     }
 
     public function edit(Tenant $tenant)
@@ -53,12 +62,21 @@ class CentralTenantController extends Controller
         return view('central.tenants.form', compact('tenant'));
     }
 
-    public function update(Request $request, Tenant $tenant, TenantManager $manager)
+    public function update(
+        Request $request,
+        Tenant $tenant,
+        TenantManager $manager,
+        TenantSchemaProvisioner $provisioner
+    )
     {
         $data = $this->validatedData($request, $tenant);
         $this->fillTenant($tenant, $data, $request);
 
         if ($message = $this->connectionError($tenant, $manager)) {
+            return back()->withInput()->withErrors(['database' => $message]);
+        }
+
+        if ($message = $this->provisioningError($tenant, $provisioner)) {
             return back()->withInput()->withErrors(['database' => $message]);
         }
 
@@ -161,6 +179,20 @@ class CentralTenantController extends Controller
             return 'Connexion impossible : ' . $exception->getMessage();
         } finally {
             $manager->deactivate();
+        }
+
+        return null;
+    }
+
+    private function provisioningError(
+        Tenant $tenant,
+        TenantSchemaProvisioner $provisioner
+    ): ?string {
+        try {
+            $provisioner->provision($tenant);
+        } catch (\Throwable $exception) {
+            return 'Connexion établie, mais la préparation des tables Web a échoué : '
+                . $exception->getMessage();
         }
 
         return null;

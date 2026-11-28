@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up()
     {
+        if (Schema::hasTable('push_subscriptions')) {
+            return;
+        }
+
         Schema::create('push_subscriptions', function (Blueprint $table) {
             $table->id();
             $table->char('target_key', 64)->unique();

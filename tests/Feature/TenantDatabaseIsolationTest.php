@@ -7,6 +7,7 @@ use App\Http\Middleware\ResolveTenant;
 use App\Tenancy\TenantManager;
 use App\Tenancy\TenantResolver;
 use App\Services\CabinetBranding;
+use App\Services\TenantSchemaProvisioner;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -177,6 +178,20 @@ class TenantDatabaseIsolationTest extends TestCase
 
         $manager->activate($second->fresh());
         $this->assertSame('Cabinet B', $branding->get()['name']);
+    }
+
+    public function test_tenant_web_tables_are_provisioned_idempotently(): void
+    {
+        $tenant = $this->createTenant('cabinet-provisioning');
+        $provisioner = app(TenantSchemaProvisioner::class);
+
+        $provisioner->provision($tenant);
+        $provisioner->provision($tenant);
+
+        $this->assertTrue(Schema::connection('tenant')->hasTable('migrations'));
+        $this->assertTrue(Schema::connection('tenant')->hasTable('public_appointment_requests'));
+        $this->assertTrue(Schema::connection('tenant')->hasTable('push_subscriptions'));
+        $this->assertNull(app(TenantManager::class)->current());
     }
 
     private function createTenant(string $slug, ?string $domain = null): Tenant

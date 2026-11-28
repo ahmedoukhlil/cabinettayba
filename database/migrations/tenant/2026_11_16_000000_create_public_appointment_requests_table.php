@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up()
     {
+        if (Schema::hasTable('public_appointment_requests')) {
+            return;
+        }
+
         Schema::create('public_appointment_requests', function (Blueprint $table) {
             $table->id();
             $table->unsignedInteger('fkidcabinet')->index();

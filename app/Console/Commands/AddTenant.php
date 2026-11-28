@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Tenant;
+use App\Services\TenantSchemaProvisioner;
 use App\Tenancy\TenantManager;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Schema;
@@ -23,7 +24,10 @@ class AddTenant extends Command
 
     protected $description = 'Enregistre un cabinet et vérifie sa base de données';
 
-    public function handle(TenantManager $manager): int
+    public function handle(
+        TenantManager $manager,
+        TenantSchemaProvisioner $provisioner
+    ): int
     {
         $slug = Str::slug((string) $this->argument('slug'));
 
@@ -70,8 +74,15 @@ class AddTenant extends Command
             return self::FAILURE;
         }
 
+        try {
+            $provisioner->provision($tenant);
+        } catch (\Throwable $exception) {
+            $this->error('Préparation des tables Web impossible : ' . $exception->getMessage());
+            return self::FAILURE;
+        }
+
         $tenant->save();
-        $this->info("Cabinet {$tenant->name} enregistré avec succès.");
+        $this->info("Cabinet {$tenant->name} enregistré et base préparée avec succès.");
 
         return self::SUCCESS;
     }
