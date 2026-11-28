@@ -32,6 +32,7 @@ class AccueilPatient extends Component
     public $showStatistiques = false;
     public $showPaymentMethods = false;
     public $showCabinetHeader = false;
+    public $showPatientAnnouncements = false;
     public $showPatientMenu = false;
     public $showCabinetMenu = false;
 
@@ -149,6 +150,7 @@ class AccueilPatient extends Component
             'showStatistiques',
             'showPaymentMethods',
             'showCabinetHeader',
+            'showPatientAnnouncements',
             'showPatientMenu',
             'showCabinetMenu',
             'action',
@@ -342,6 +344,18 @@ class AccueilPatient extends Component
     public function closeCabinetHeader()
     {
         $this->showCabinetHeader = false;
+    }
+
+    public function openPatientAnnouncements()
+    {
+        abort_unless($this->isDocteurProprietaire, 403);
+        $this->resetState();
+        $this->showPatientAnnouncements = true;
+    }
+
+    public function closePatientAnnouncements()
+    {
+        $this->showPatientAnnouncements = false;
     }
 
     public function refreshBranding()

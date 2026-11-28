@@ -19,8 +19,9 @@
         $publicPwaConfig = [
             'locale' => trim($__env->yieldContent('lang', 'fr')),
             'vapidPublicKey' => config('webpush.vapid.public_key'),
-            'subscribeUrl' => trim($__env->yieldContent('pwa_subscribe_url')) ?: null,
-            'subscriptionId' => trim($__env->yieldContent('pwa_subscription_id')) ?: null,
+            'subscribeUrl' => trim($__env->yieldContent('pwa_subscribe_url')) ?: route('public.patient-notifications.store'),
+            'subscriptionId' => trim($__env->yieldContent('pwa_subscription_id')) ?: 'patient-device',
+            'announcementUrl' => route('public.patient-announcements.current'),
             'appName' => $cabinetBrand['pwa_name'],
             'logoUrl' => $cabinetBrand['logo_url'],
         ];
@@ -68,9 +69,7 @@
         </button>
         <div class="pwa-actions-menu" data-pwa-actions-menu hidden>
             <button type="button" data-pwa-install hidden class="pwa-action">تثبيت التطبيق</button>
-            @hasSection('pwa_subscribe_url')
-                <button type="button" data-pwa-notifications hidden class="pwa-action">تفعيل الإشعارات</button>
-            @endif
+            <button type="button" data-pwa-notifications hidden class="pwa-action">تفعيل الإشعارات</button>
         </div>
     </div>
     <script>

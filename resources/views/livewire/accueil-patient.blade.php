@@ -116,6 +116,9 @@
                 <button wire:click="openCabinetHeader" class="nav-button btn-secondary min-w-[9rem] justify-center px-4 py-2.5 text-sm">
                     <i class="fas fa-heading" aria-hidden="true"></i> En-tête du cabinet
                 </button>
+                <button wire:click="openPatientAnnouncements" class="nav-button btn-secondary min-w-[9rem] justify-center px-4 py-2.5 text-sm">
+                    <i class="fas fa-paper-plane" aria-hidden="true"></i> Notifications patients
+                </button>
             @endif
         </section>
     @endif
@@ -207,6 +210,12 @@
     @if($isDocteurProprietaire && $showCabinetHeader)
         <x-modal id="cabinet-header" title="En-tête du cabinet" subtitle="Logo, identité et coordonnées publiques" icon="fa-heading" close="closeCabinetHeader" max-width="max-w-5xl" body-class="modal-body !p-0">
             <livewire:cabinet-header-manager wire:key="cabinet-header-manager" />
+        </x-modal>
+    @endif
+
+    @if($isDocteurProprietaire && $showPatientAnnouncements)
+        <x-modal id="patient-announcements" title="Notifications patients" subtitle="Messages envoyés aux patients ayant installé l’application" icon="fa-paper-plane" close="closePatientAnnouncements" max-width="max-w-5xl" body-class="modal-body !p-0">
+            <livewire:patient-announcement-manager wire:key="patient-announcement-manager" />
         </x-modal>
     @endif
 

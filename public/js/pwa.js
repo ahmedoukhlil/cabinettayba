@@ -1,14 +1,15 @@
 (() => {
   const config = window.PWA_CONFIG || {};
   const labels = config.locale === 'ar'
-    ? { install: 'تثبيت التطبيق', enable: 'تفعيل الإشعارات', disable: 'إيقاف الإشعارات', enabled: 'تم تفعيل الإشعارات', denied: 'يجب السماح بالإشعارات من إعدادات المتصفح.', error: 'تعذر تفعيل الإشعارات.', promptTitle: 'فعّل إشعارات المواعيد', promptBody: 'اسمح بالإشعارات لتلقي طلبات المواعيد وتحديثاتها.', later: 'لاحقاً' }
-    : { install: 'Installer l’application', enable: 'Activer les notifications', disable: 'Désactiver les notifications', enabled: 'Notifications activées', denied: 'Autorisez les notifications dans les réglages du navigateur.', error: 'Impossible d’activer les notifications.', promptTitle: 'Autoriser les notifications', promptBody: 'Recevez les nouvelles demandes de rendez-vous et leurs mises à jour.', later: 'Plus tard' };
+    ? { install: 'تثبيت التطبيق', enable: 'تفعيل الإشعارات', disable: 'إيقاف الإشعارات', enabled: 'تم تفعيل الإشعارات', denied: 'يجب السماح بالإشعارات من إعدادات المتصفح.', error: 'تعذر تفعيل الإشعارات.', promptTitle: 'فعّل إشعارات العيادة', promptBody: 'اسمح بالإشعارات لتلقي تحديثات المواعيد وإعلانات العيادة.', later: 'لاحقاً', close: 'إغلاق' }
+    : { install: 'Installer l’application', enable: 'Activer les notifications', disable: 'Désactiver les notifications', enabled: 'Notifications activées', denied: 'Autorisez les notifications dans les réglages du navigateur.', error: 'Impossible d’activer les notifications.', promptTitle: 'Autoriser les notifications', promptBody: 'Recevez les mises à jour de rendez-vous et les annonces du cabinet.', later: 'Plus tard', close: 'Fermer' };
   let installPrompt = null;
   let registration = null;
   let reloadingForServiceWorkerUpdate = false;
   const subscriptionStorageKey = config.subscriptionId ? `cabinet-push:${config.subscriptionId}` : null;
   const subscriptionSyncStorageKey = subscriptionStorageKey ? `${subscriptionStorageKey}:synced-at` : null;
   const SUBSCRIPTION_SYNC_INTERVAL = 6 * 60 * 60 * 1000;
+  const announcementDismissKey = id => `cabinet-announcement:dismissed:${id}`;
 
   const installButtons = [...document.querySelectorAll('[data-pwa-install]')];
   const notificationButtons = [...document.querySelectorAll('[data-pwa-notifications]')];
@@ -137,6 +138,108 @@
       notificationButtons[0]?.click();
       event.currentTarget.disabled = true;
     });
+  };
+
+  const clearAnnouncementQuery = () => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has('announcement')) return;
+    url.searchParams.delete('announcement');
+    window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+  };
+
+  const showAnnouncement = announcement => {
+    if (!announcement?.id || !announcement.title || !announcement.body) return;
+    if (localStorage.getItem(announcementDismissKey(announcement.id)) === '1') {
+      clearAnnouncementQuery();
+      return;
+    }
+
+    document.getElementById('patient-announcement-modal')?.remove();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'patient-announcement-modal';
+    overlay.className = 'modal-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'patient-announcement-title');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:10020;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(15,23,42,.68)';
+
+    const panel = document.createElement('section');
+    panel.dir = config.locale === 'ar' ? 'rtl' : 'ltr';
+    panel.style.cssText = `width:min(100%,34rem);max-height:calc(100dvh - 2rem);overflow:auto;border-radius:1rem;background:#fff;box-shadow:0 24px 70px rgba(15,23,42,.38);text-align:${config.locale === 'ar' ? 'right' : 'left'}`;
+
+    const header = document.createElement('header');
+    header.style.cssText = 'display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding:1.25rem 1.25rem 1rem;border-bottom:1px solid #e2e8f0';
+
+    const heading = document.createElement('h2');
+    heading.id = 'patient-announcement-title';
+    heading.dir = 'auto';
+    heading.textContent = announcement.title;
+    heading.style.cssText = 'margin:0;color:#0f172a;font-size:1.2rem;line-height:1.4;font-weight:800';
+
+    const closeTop = document.createElement('button');
+    closeTop.type = 'button';
+    closeTop.setAttribute('aria-label', labels.close);
+    closeTop.textContent = '×';
+    closeTop.style.cssText = 'flex:0 0 auto;border:0;background:transparent;color:#64748b;font-size:1.75rem;line-height:1;cursor:pointer';
+    header.append(heading, closeTop);
+
+    const content = document.createElement('p');
+    content.dir = 'auto';
+    content.textContent = announcement.body;
+    content.style.cssText = 'margin:0;padding:1.25rem;color:#334155;font-size:1rem;line-height:1.75;white-space:pre-wrap';
+
+    const footer = document.createElement('footer');
+    footer.style.cssText = 'padding:0 1.25rem 1.25rem';
+    const closeButton = document.createElement('button');
+    closeButton.type = 'button';
+    closeButton.textContent = labels.close;
+    closeButton.style.cssText = 'width:100%;min-height:3rem;border:0;border-radius:.75rem;background:#1e3a8a;color:#fff;font-size:1rem;font-weight:700;cursor:pointer';
+    footer.appendChild(closeButton);
+    panel.append(header, content, footer);
+    overlay.appendChild(panel);
+
+    const dismiss = () => {
+      localStorage.setItem(announcementDismissKey(announcement.id), '1');
+      overlay.remove();
+      clearAnnouncementQuery();
+      syncActionGroups();
+    };
+    closeTop.addEventListener('click', dismiss);
+    closeButton.addEventListener('click', dismiss);
+    overlay.addEventListener('click', event => {
+      if (event.target === overlay) dismiss();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && overlay.isConnected) dismiss();
+    }, { once: true });
+
+    document.body.appendChild(overlay);
+    syncActionGroups();
+    closeTop.focus();
+  };
+
+  const loadAnnouncement = async () => {
+    if (!config.announcementUrl) return;
+    const token = new URL(window.location.href).searchParams.get('announcement');
+    if (!standalone && !token) return;
+    try {
+      const url = new URL(config.announcementUrl, window.location.origin);
+      if (token) url.searchParams.set('announcement', token);
+      const response = await fetch(url, {
+        credentials: 'same-origin',
+        headers: { 'Accept': 'application/json' },
+        cache: 'no-store'
+      });
+      if (response.status === 204) {
+        clearAnnouncementQuery();
+        return;
+      }
+      if (!response.ok) throw new Error('announcement fetch failed');
+      showAnnouncement(await response.json());
+    } catch (error) {
+      console.error('Patient announcement failed', error);
+    }
   };
 
   const initialise = async () => {
@@ -278,4 +381,5 @@
 
   syncActionGroups();
   initialise();
+  loadAnnouncement();
 })();

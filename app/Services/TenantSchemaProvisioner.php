@@ -18,6 +18,7 @@ class TenantSchemaProvisioner
         'treatment_plans',
         'treatment_plan_items',
         'medical_history_answers',
+        'patient_announcements',
     ];
 
     public function __construct(private TenantManager $tenants)

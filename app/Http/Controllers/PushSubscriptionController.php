@@ -37,6 +37,31 @@ class PushSubscriptionController extends Controller
         return response()->json(['message' => 'Notifications désactivées.']);
     }
 
+    public function storeForPatientDevice(Request $request)
+    {
+        $this->storeSubscription($request, [
+            'owner_key' => 'patient-device',
+            'user_id' => null,
+            'public_appointment_request_id' => null,
+            'cabinet_id' => (int) config('appointments.public_cabinet_id', 1),
+            'target_url' => route('public.appointment.create', [], false),
+        ]);
+
+        return response()->json(['message' => 'تم تفعيل إشعارات العيادة.']);
+    }
+
+    public function destroyForPatientDevice(Request $request)
+    {
+        $validated = $request->validate(['endpoint' => ['required', 'url', 'max:2048']]);
+        PushSubscription::where('endpoint_hash', hash('sha256', $validated['endpoint']))
+            ->whereNull('user_id')
+            ->whereNull('public_appointment_request_id')
+            ->where('cabinet_id', (int) config('appointments.public_cabinet_id', 1))
+            ->delete();
+
+        return response()->json(['message' => 'تم إيقاف إشعارات العيادة.']);
+    }
+
     public function storeForAppointment(Request $request, string $reference, string $token)
     {
         $appointmentRequest = $this->appointmentRequest($reference, $token);
@@ -76,9 +101,10 @@ class PushSubscriptionController extends Controller
         ]);
 
         $endpointHash = hash('sha256', $validated['endpoint']);
-        $ownerKey = $owner['user_id']
+        $ownerKey = $owner['owner_key'] ?? ($owner['user_id']
             ? 'user:' . $owner['user_id']
-            : 'appointment:' . $owner['public_appointment_request_id'];
+            : 'appointment:' . $owner['public_appointment_request_id']);
+        unset($owner['owner_key']);
 
         $subscription = PushSubscription::updateOrCreate(
             ['target_key' => hash('sha256', $endpointHash . '|' . $ownerKey)],
@@ -99,8 +125,10 @@ class PushSubscriptionController extends Controller
 
                 if ($owner['user_id']) {
                     $staleQuery->where('user_id', $owner['user_id']);
-                } else {
+                } elseif ($owner['public_appointment_request_id']) {
                     $staleQuery->where('public_appointment_request_id', $owner['public_appointment_request_id']);
+                } else {
+                    $staleQuery->whereNull('user_id')->whereNull('public_appointment_request_id');
                 }
 
                 $staleQuery->delete();

@@ -18,6 +18,7 @@ use App\Http\Controllers\BrandingController;
 use App\Http\Controllers\CentralAuthController;
 use App\Http\Controllers\CentralTenantController;
 use App\Http\Controllers\MedicalDocumentController;
+use App\Http\Controllers\PatientAnnouncementController;
 use App\Tenancy\TenantResolver;
 use Illuminate\Http\Request;
 
@@ -63,6 +64,16 @@ Route::get('/branding/{audience}.webmanifest', [BrandingController::class, 'mani
 // Compatibilite avec les PWA deja installees avant les manifestes multi-tenant.
 Route::get('/manifest-staff.webmanifest', [BrandingController::class, 'staffManifest']);
 Route::get('/manifest-patient.webmanifest', [BrandingController::class, 'patientManifest']);
+
+Route::get('/annonces-patients/active', [PatientAnnouncementController::class, 'current'])
+    ->middleware('throttle:60,1')
+    ->name('public.patient-announcements.current');
+Route::post('/pwa/patient-notifications', [PushSubscriptionController::class, 'storeForPatientDevice'])
+    ->middleware('throttle:10,1')
+    ->name('public.patient-notifications.store');
+Route::delete('/pwa/patient-notifications', [PushSubscriptionController::class, 'destroyForPatientDevice'])
+    ->middleware('throttle:10,1')
+    ->name('public.patient-notifications.destroy');
 
 // Réservation publique (aucune authentification requise)
 Route::get('/reservation', [PublicAppointmentController::class, 'create'])

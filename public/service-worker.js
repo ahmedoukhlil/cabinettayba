@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cabinet-pwa-v14';
+const CACHE_NAME = 'cabinet-pwa-v15';
 const STATIC_ASSETS = [
   '/offline.html',
   '/branding/logo.svg',

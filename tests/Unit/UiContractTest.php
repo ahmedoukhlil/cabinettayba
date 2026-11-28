@@ -135,8 +135,21 @@ class UiContractTest extends TestCase
         $this->assertStringContainsString("request('POST', subscriptionPayload(existing))", $pwaScript);
         $this->assertStringContainsString('subscriptionUsesCurrentKey', $pwaScript);
         $this->assertStringContainsString('replacesEndpoint', $pwaScript);
-        $this->assertStringContainsString('cabinet-pwa-v14', $serviceWorker);
+        $this->assertStringContainsString('cabinet-pwa-v15', $serviceWorker);
         $this->assertStringContainsString("payload.icon || '/branding/logo.svg'", $serviceWorker);
+    }
+
+    public function test_patient_announcements_are_tenant_scoped_and_open_in_the_public_pwa(): void
+    {
+        $dashboard = file_get_contents(resource_path('views/livewire/accueil-patient.blade.php'));
+        $publicLayout = file_get_contents(resource_path('views/layouts/public.blade.php'));
+        $pwaScript = file_get_contents(public_path('js/pwa.js'));
+
+        $this->assertStringContainsString('wire:click="openPatientAnnouncements"', $dashboard);
+        $this->assertStringContainsString('<livewire:patient-announcement-manager', $dashboard);
+        $this->assertStringContainsString("'announcementUrl'", $publicLayout);
+        $this->assertStringContainsString('patient-announcement-modal', $pwaScript);
+        $this->assertStringContainsString('cabinet-announcement:dismissed:', $pwaScript);
     }
 
     public function test_web_push_batch_size_uses_the_supported_version_11_option(): void

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\PublicAppointmentRequest;
+use App\Models\PatientAnnouncement;
 use App\Models\PushSubscription as PushSubscriptionModel;
 use App\Models\TUser;
 use Illuminate\Support\Collection;
@@ -170,6 +171,27 @@ class WebPushService
             'url' => $targetUrl,
             'tag' => 'webpush-diagnostic-' . now()->timestamp,
             'dir' => 'ltr',
+        ]);
+    }
+
+    public function notifyPatientAnnouncement(PatientAnnouncement $announcement): array
+    {
+        $subscriptions = PushSubscriptionModel::whereNull('user_id')
+            ->whereNull('public_appointment_request_id')
+            ->where('cabinet_id', $announcement->cabinet_id)
+            ->latest()
+            ->get()
+            ->unique('endpoint_hash')
+            ->values();
+
+        return $this->send($subscriptions, [
+            'title' => $announcement->title,
+            'body' => $announcement->body,
+            'url' => route('public.appointment.create', [
+                'announcement' => $announcement->token,
+            ], false),
+            'tag' => 'patient-announcement-' . $announcement->getKey(),
+            'dir' => 'auto',
         ]);
     }
 
