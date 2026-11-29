@@ -135,10 +135,12 @@ class UiContractTest extends TestCase
         $this->assertStringContainsString("request('POST', subscriptionPayload(existing))", $pwaScript);
         $this->assertStringContainsString('subscriptionUsesCurrentKey', $pwaScript);
         $this->assertStringContainsString('replacesEndpoint', $pwaScript);
-        $this->assertStringContainsString('cabinet-pwa-v18', $serviceWorker);
+        $this->assertStringContainsString('cabinet-pwa-v19', $serviceWorker);
         $this->assertStringContainsString("payload.icon || '/branding/logo.svg'", $serviceWorker);
         $this->assertStringContainsString('self.navigator.setAppBadge(payload.badgeCount)', $serviceWorker);
         $this->assertStringContainsString('self.navigator.clearAppBadge()', $serviceWorker);
+        $this->assertStringContainsString('vibrate: vibrationPattern', $serviceWorker);
+        $this->assertStringContainsString('renotify: payload.renotify === true', $serviceWorker);
     }
 
     public function test_patient_announcements_are_tenant_scoped_and_open_in_the_public_pwa(): void

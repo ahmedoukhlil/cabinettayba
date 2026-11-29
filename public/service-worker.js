@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cabinet-pwa-v18';
+const CACHE_NAME = 'cabinet-pwa-v19';
 const STATIC_ASSETS = [
   '/offline.html',
   '/branding/logo.svg',
@@ -52,6 +52,12 @@ self.addEventListener('fetch', event => {
 self.addEventListener('push', event => {
   let payload = {};
   try { payload = event.data ? event.data.json() : {}; } catch (_) {}
+  const vibrationPattern = Array.isArray(payload.vibrate)
+    && payload.vibrate.length > 0
+    && payload.vibrate.length <= 10
+    && payload.vibrate.every(duration => Number.isFinite(duration) && duration >= 0 && duration <= 1000)
+      ? payload.vibrate
+      : [150, 80, 150];
 
   event.waitUntil(Promise.all([
     self.registration.showNotification(payload.title || 'Nouvelle notification', {
@@ -62,7 +68,9 @@ self.addEventListener('push', event => {
       tag: payload.tag || 'cabinet-notification',
       dir: payload.dir || 'auto',
       data: { url: payload.url || '/' },
-      vibrate: [150, 80, 150]
+      vibrate: vibrationPattern,
+      renotify: payload.renotify === true,
+      silent: false
     }),
     typeof self.navigator.setAppBadge === 'function' && payload.badgeCount
       ? self.navigator.setAppBadge(payload.badgeCount)

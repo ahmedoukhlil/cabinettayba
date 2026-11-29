@@ -193,6 +193,9 @@ class WebPushService
             'tag' => 'patient-announcement-' . $announcement->getKey(),
             'dir' => 'auto',
             'badgeCount' => 1,
+            // Deux impulsions courtes puis une longue, lorsque l’OS l’autorise.
+            'vibrate' => [220, 90, 220, 90, 450],
+            'renotify' => true,
         ]);
     }
 
