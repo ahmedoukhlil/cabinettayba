@@ -24,6 +24,9 @@ class CreateRendezVous extends Component
     public $rdv_confirmer = 'confirmé';
     public $patient = null;
 
+    // Filtre de la liste : date affichée (aujourd'hui par défaut, vide = tous les rendez-vous)
+    public $filtre_date = '';
+
     // Propriétés pour la recherche de patients
     public $search = '';
     public $searchBy = 'phone'; // name, nni, phone
@@ -69,6 +72,7 @@ class CreateRendezVous extends Component
     public function mount($patient = null)
     {
         $this->patients = collect();
+        $this->filtre_date = now()->toDateString();
         $this->medecins = Medecin::where('fkidcabinet', Auth::user()->fkidcabinet)
             ->where('Masquer', 0)->orderBy('Nom')->get();
         $this->actes = Acte::where('Masquer', 0)->orderBy('Acte')->get();
@@ -146,6 +150,27 @@ class CreateRendezVous extends Component
 
     public function updatedDateRdv($value)
     {
+        // Choisir une date dans le formulaire affiche les rendez-vous de ce jour
+        if ($value) {
+            $this->filtre_date = $value;
+        }
+        $this->resetPage();
+    }
+
+    public function updatedFiltreDate($value)
+    {
+        $this->resetPage();
+    }
+
+    public function afficherAujourdhui()
+    {
+        $this->filtre_date = now()->toDateString();
+        $this->resetPage();
+    }
+
+    public function afficherTout()
+    {
+        $this->filtre_date = '';
         $this->resetPage();
     }
 
@@ -260,18 +285,20 @@ class CreateRendezVous extends Component
     {
         $query = Rendezvou::query()
             ->where('fkidcabinet', Auth::user()->fkidcabinet)
-            ->with(['patient', 'medecin'])
-            ->orderBy('dtPrevuRDV', 'desc')
-            ->orderBy('HeureRdv', 'desc');
+            ->with(['patient', 'medecin']);
+
+        if ($this->filtre_date) {
+            // Un seul jour : ordre chronologique de la journée
+            $query->whereDate('dtPrevuRDV', $this->filtre_date)
+                ->orderBy('HeureRdv', 'asc');
+        } else {
+            $query->orderBy('dtPrevuRDV', 'desc')
+                ->orderBy('HeureRdv', 'desc');
+        }
 
         // Si un médecin est sélectionné, filtrer par ce médecin
         if ($this->medecin_id) {
             $query->where('fkidMedecin', $this->medecin_id);
-        }
-
-        // Si une date est sélectionnée, filtrer par cette date
-        if ($this->date_rdv) {
-            $query->whereDate('dtPrevuRDV', $this->date_rdv);
         }
 
         // Si c'est un docteur simple, ne montrer que ses rendez-vous
