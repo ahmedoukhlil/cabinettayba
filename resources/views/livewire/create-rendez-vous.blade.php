@@ -97,8 +97,22 @@
 
     <!-- Liste des rendez-vous -->
     <div class="bg-white rounded-lg shadow-sm border border-gray-200">
-        <div class="px-6 py-4 border-b border-gray-200 bg-primary">
-            <h3 class="text-lg font-medium text-white">Liste des rendez-vous</h3>
+        <div class="px-6 py-4 border-b border-gray-200 bg-primary flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <h3 class="text-lg font-medium text-white">
+                Liste des rendez-vous
+                <span class="block text-sm font-normal text-white/80">
+                    @if($filtre_date)
+                        {{ $filtre_date === now()->toDateString() ? "Aujourd'hui" : 'Le' }} {{ \Carbon\Carbon::parse($filtre_date)->format('d/m/Y') }}
+                    @else
+                        Tous les rendez-vous
+                    @endif
+                </span>
+            </h3>
+            <div class="flex flex-wrap items-center gap-2">
+                <input type="date" wire:model="filtre_date" aria-label="Date des rendez-vous affichés" class="rounded-md border-gray-300 text-gray-900 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                <button type="button" wire:click="afficherAujourdhui" class="px-3 py-2 rounded-md bg-white text-primary text-sm font-semibold shadow hover:bg-gray-100">Aujourd'hui</button>
+                <button type="button" wire:click="afficherTout" class="px-3 py-2 rounded-md border border-white text-white text-sm font-semibold hover:bg-white/10">Afficher tout</button>
+            </div>
         </div>
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-200">
@@ -139,7 +153,7 @@
                     @empty
                         <tr>
                             <td colspan="6" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
-                                Aucun rendez-vous à venir
+                                {{ $filtre_date ? 'Aucun rendez-vous pour cette date' : 'Aucun rendez-vous' }}
                             </td>
                         </tr>
                     @endforelse
